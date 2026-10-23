@@ -21,8 +21,10 @@ spec:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.apiKey .Values.readOnlyApiKey }}
       env:
+        - name: HOME
+          value: /tmp/home
+        {{- if or .Values.apiKey .Values.readOnlyApiKey }}
         - name: QDRANT_API_KEY
           valueFrom:
           {{- $key := .Values.apiKey | default .Values.readOnlyApiKey }}
@@ -33,10 +35,12 @@ spec:
               name: {{ include "qdrant.fullname" . }}-apikey
               key: {{ ternary "api-key" "read-only-api-key" (not (empty .Values.apiKey)) }}
           {{- end }}
-      {{- end }}
+        {{- end }}
       volumeMounts:
         - mountPath: /app
           name: test-script
+        - mountPath: /tmp/home
+          name: home
         {{- if .Values.additionalVolumeMounts }}
 {{- toYaml .Values.additionalVolumeMounts | default "" | nindent 8 }}
         {{- end}}
@@ -58,6 +62,8 @@ spec:
     - name: test-script
       configMap:
         name: "{{ include "qdrant.fullname" . }}-test-db-interaction"
+    - name: home
+      emptyDir: {}
     {{- if .Values.additionalVolumes }}
 {{- toYaml .Values.additionalVolumes | default "" | nindent 4 }}
     {{- end}}
