@@ -63,6 +63,23 @@ Additional (global) labels
 {{- end }}
 
 {{/*
+Container image reference for the qdrant container.
+Prefers `image.digest` (immutable, content-addressed) when set, rendering
+`repository@digest`. Otherwise falls back to `repository:tag` with the optional
+`-unprivileged` suffix. When using `digest`, the digest must already point to
+the desired image variant.
+*/}}
+{{- define "qdrant.image" -}}
+{{- if .Values.image.digest -}}
+{{- printf "%s@%s" .Values.image.repository .Values.image.digest -}}
+{{- else -}}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
+{{- $suffix := ternary "-unprivileged" "" .Values.image.useUnprivilegedImage -}}
+{{- printf "%s:%s%s" .Values.image.repository $tag $suffix -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "qdrant.serviceAccountName" -}}
