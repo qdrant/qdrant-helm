@@ -5,6 +5,32 @@ entries:
       artifacthub.io/category: database
       artifacthub.io/changes: |
         - kind: added
+          description: Update Qdrant to v1.21.0
+    apiVersion: v2
+    appVersion: v1.21.0
+    created: "2026-12-21T22:43:00.602561274Z"
+    description: Qdrant - Vector Database for the next generation of AI applications.
+    digest: 9094d2b544dc3a84b927980eb004d14deb5800d7fdd8f482593396cd11da6aba
+    home: https://qdrant.tech
+    icon: https://qdrant.github.io/qdrant-helm/logo_with_text.svg
+    keywords:
+    - vector database
+    maintainers:
+    - email: info@qdrant.com
+      name: qdrant
+      url: https://github.com/qdrant
+    name: qdrant
+    sources:
+    - https://github.com/qdrant/qdrant
+    - https://github.com/qdrant/qdrant-helm
+    type: application
+    urls:
+    - https://github.com/qdrant/qdrant-helm/releases/download/qdrant-1.21.0/qdrant-1.21.0.tgz
+    version: 1.21.0
+  - annotations:
+      artifacthub.io/category: database
+      artifacthub.io/changes: |
+        - kind: added
           description: Update Qdrant to v1.20.4
     apiVersion: v2
     appVersion: v1.20.4
@@ -2307,4 +2333,4 @@ entries:
     urls:
     - https://qdrant.github.io/qdrant-helm/qdrant-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-21T17:43:22.392715793Z"
+generated: "2026-12-21T22:43:00.602694856Z"
