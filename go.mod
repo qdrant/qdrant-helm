@@ -8,7 +8,7 @@ require (
 	github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring v0.95.2
 	github.com/samber/lo v1.53.0
 	github.com/stretchr/testify v1.12.1
-	helm.sh/helm/v3 v3.22.1
+	helm.sh/helm/v3 v3.22.2
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4
 )
