@@ -1,5 +1,29 @@
 # Changelog
 
+## [qdrant-1.21.0](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.21.0) (2026-12-21)
+
+- Update Qdrant to v1.21.0
+
+## [qdrant-1.20.4](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.20.4) (2026-12-21)
+
+- Update Qdrant to v1.20.4
+
+## [qdrant-1.20.3](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.20.3) (2026-12-01)
+
+- Update Qdrant to v1.20.3
+
+## [qdrant-1.20.2](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.20.2) (2026-11-16)
+
+- Update Qdrant to v1.20.2
+- Fix ServiceMonitor scraping over http when TLS is enabled [#523](https://github.com/qdrant/qdrant-helm/pull/523)
+
+## [qdrant-1.20.1](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.20.1) (2026-11-13)
+
+- Update Qdrant to v1.20.1
+- Use the version part of image.tag to pick the readiness probe path [#531](https://github.com/qdrant/qdrant-helm/pull/531)
+- Honor ingress backend service name overrides [#536](https://github.com/qdrant/qdrant-helm/pull/536)
+- Fix dead RelabelConfig links in values.yaml [#529](https://github.com/qdrant/qdrant-helm/pull/529)
+
 ## [qdrant-1.20.0](https://github.com/qdrant/qdrant-helm/tree/qdrant-1.20.0) (2026-10-22)
 
 - Update Qdrant to v1.20.0
