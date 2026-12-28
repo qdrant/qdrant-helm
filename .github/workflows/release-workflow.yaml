@@ -9,6 +9,7 @@ jobs:
   Release:
     name: Release Workflow
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     steps:
@@ -22,12 +23,34 @@ jobs:
           git config user.name "ghrunnerbot"
           git config user.email "cloud-dev@qdrant.com"
 
+      - name: Prepare GPG key for chart signing
+        env:
+          GPG_KEYRING_BASE64: "${{ secrets.GPG_KEYRING_BASE64 }}"
+          GPG_PASSPHRASE: "${{ secrets.GPG_PASSPHRASE }}"
+        run: |
+          gpg_dir="${RUNNER_TEMP}/cr-gpg"
+          mkdir -p "$gpg_dir"
+          chmod 700 "$gpg_dir"
+          keyring="$gpg_dir/secring.gpg"
+          base64 -d <<< "$GPG_KEYRING_BASE64" > "$keyring"
+          passphrase_file="$gpg_dir/passphrase"
+          printf '%s' "$GPG_PASSPHRASE" > "$passphrase_file"
+          chmod 600 "$keyring" "$passphrase_file"
+          echo "CR_KEYRING=$keyring" >> "$GITHUB_ENV"
+          echo "CR_PASSPHRASE_FILE=$passphrase_file" >> "$GITHUB_ENV"
+
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          CR_SIGN: "true"
+          CR_KEY: "${{ secrets.GPG_KEY_NAME }}"
         with:
           config: cr.yaml
+
+      - name: Remove GPG key material
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/cr-gpg"
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
