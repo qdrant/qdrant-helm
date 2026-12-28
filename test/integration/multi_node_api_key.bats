@@ -56,8 +56,14 @@ setup_file() {
     for pod in qdrant-0 qdrant-1; do
         run kubectl logs -n qdrant-multinode-apikey ${pod}
         [ $status -eq 0 ]
-        # Ignore transient connection errors while the other peer is still starting up
-        warnings=$(echo "${output}" | grep -E "WARN|ERROR" | grep -v "Failed to send message to .* error: transport error" || true)
+        # Ignore transient connection errors while the other peer is still starting up.
+        # With podManagementPolicy: Parallel, qdrant-1 can start before qdrant-0 listens on the p2p port,
+        # so it may log a retried join attempt; if all retries failed the pod would restart and the
+        # "all peers join the cluster" test would catch it.
+        warnings=$(echo "${output}" | grep -E "WARN|ERROR" \
+            | grep -v "Failed to send message to .* error: transport error" \
+            | grep -v "WARN qdrant::consensus: Failed to join cluster through .*, retrying in" \
+            || true)
         if [[ -n "${warnings}" ]]; then
             echo "Found warning output in ${pod}:"
             echo "${warnings}"
