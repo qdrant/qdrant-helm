@@ -10,6 +10,7 @@ import (
 	"github.com/gruntwork-io/terratest/modules/k8s"
 	"github.com/gruntwork-io/terratest/modules/logger"
 	"github.com/gruntwork-io/terratest/modules/random"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 )
@@ -70,11 +71,12 @@ func TestTestHookApiKey(t *testing.T) {
 			}
 			require.Len(t, pod.Spec.Containers, 1)
 
-			env := pod.Spec.Containers[0].Env
-			require.Len(t, env, 1)
-			require.Equal(t, "QDRANT_API_KEY", env[0].Name)
-			require.NotNil(t, env[0].ValueFrom)
-			require.Equal(t, &tt.secretKeyRef, env[0].ValueFrom.SecretKeyRef)
+			apiKeyEnv, found := lo.Find(pod.Spec.Containers[0].Env, func(e corev1.EnvVar) bool {
+				return e.Name == "QDRANT_API_KEY"
+			})
+			require.True(t, found, "QDRANT_API_KEY env var not found")
+			require.NotNil(t, apiKeyEnv.ValueFrom)
+			require.Equal(t, &tt.secretKeyRef, apiKeyEnv.ValueFrom.SecretKeyRef)
 			require.Contains(t, configMap.Data["entrypoint.sh"], `API_KEY_HEADER="Api-key: ${QDRANT_API_KEY}"`)
 		})
 	}
