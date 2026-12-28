@@ -30,7 +30,7 @@ func renderDBInteractionTemplate(t *testing.T, values map[string]string) (string
 		KubectlOptions: k8s.NewKubectlOptions("", "", namespaceName),
 	}
 
-	return helm.RenderTemplateE(t, options, helmChartPath, "qdrant", []string{dbInteractionTemplate})
+	return helm.RenderTemplateContextE(t, context.Background(), options, helmChartPath, "qdrant", []string{dbInteractionTemplate})
 }
 
 func unmarshalDBInteractionResources(t *testing.T, output string) (corev1.Pod, corev1.ConfigMap) {
