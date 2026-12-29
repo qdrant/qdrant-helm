@@ -1,3 +1,4 @@
+{{- if .Values.chartTests.dbInteraction.enabled }}
 {{- $root := . }}
 {{- $namespace := .Release.Namespace }}
 apiVersion: v1
@@ -17,8 +18,14 @@ spec:
     - name: test-script
       image: {{ .Values.chartTests.dbInteraction.image | quote }}
       args: ['bash', '/app/entrypoint.sh']
-      {{- if or .Values.apiKey .Values.readOnlyApiKey }}
+      {{- with .Values.chartTests.dbInteraction.containerSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       env:
+        - name: HOME
+          value: /tmp/home
+        {{- if or .Values.apiKey .Values.readOnlyApiKey }}
         - name: QDRANT_API_KEY
           valueFrom:
           {{- $key := .Values.apiKey | default .Values.readOnlyApiKey }}
@@ -29,10 +36,12 @@ spec:
               name: {{ include "qdrant.fullname" . }}-apikey
               key: {{ ternary "api-key" "read-only-api-key" (not (empty .Values.apiKey)) }}
           {{- end }}
-      {{- end }}
+        {{- end }}
       volumeMounts:
         - mountPath: /app
           name: test-script
+        - mountPath: /tmp/home
+          name: home
         {{- if .Values.additionalVolumeMounts }}
 {{- toYaml .Values.additionalVolumeMounts | default "" | nindent 8 }}
         {{- end}}
@@ -54,6 +63,8 @@ spec:
     - name: test-script
       configMap:
         name: "{{ include "qdrant.fullname" . }}-test-db-interaction"
+    - name: home
+      emptyDir: {}
     {{- if .Values.additionalVolumes }}
 {{- toYaml .Values.additionalVolumes | default "" | nindent 4 }}
     {{- end}}
@@ -137,3 +148,4 @@ data:
     -d '{"vector":[0.2, 0.1, 0.9, 0.7],"limit":3}' \
     -H  "${API_KEY_HEADER}" \
     $QDRANT_URL/collections/${QDRANT_COLLECTION}/points/search
+{{- end }}
