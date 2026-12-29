@@ -17,6 +17,9 @@ version: 1.21.0
 appVersion: v1.21.0
 annotations:
   artifacthub.io/category: database
+  artifacthub.io/signKey: |
+    fingerprint: 40AC5E2FEEAB52CF04DF738DA42D064F14D58D45
+    url: https://qdrant.github.io/qdrant-helm/pgp-public-key.asc
   artifacthub.io/changes: |
     - kind: added
       description: Update Qdrant to v1.21.0
