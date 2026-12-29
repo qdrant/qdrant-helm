@@ -17,9 +17,30 @@ spec:
     - name: test-script
       image: {{ .Values.chartTests.dbInteraction.image | quote }}
       args: ['bash', '/app/entrypoint.sh']
+      {{- with .Values.chartTests.dbInteraction.containerSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      env:
+        - name: HOME
+          value: /tmp/home
+        {{- if or .Values.apiKey .Values.readOnlyApiKey }}
+        - name: QDRANT_API_KEY
+          valueFrom:
+          {{- $key := .Values.apiKey | default .Values.readOnlyApiKey }}
+          {{- if kindIs "map" $key }}
+            {{- toYaml $key.valueFrom | nindent 12 }}
+          {{- else }}
+            secretKeyRef:
+              name: {{ include "qdrant.fullname" . }}-apikey
+              key: {{ ternary "api-key" "read-only-api-key" (not (empty .Values.apiKey)) }}
+          {{- end }}
+        {{- end }}
       volumeMounts:
         - mountPath: /app
           name: test-script
+        - mountPath: /tmp/home
+          name: home
         {{- if .Values.additionalVolumeMounts }}
 {{- toYaml .Values.additionalVolumeMounts | default "" | nindent 8 }}
         {{- end}}
@@ -41,6 +62,8 @@ spec:
     - name: test-script
       configMap:
         name: "{{ include "qdrant.fullname" . }}-test-db-interaction"
+    - name: home
+      emptyDir: {}
     {{- if .Values.additionalVolumes }}
 {{- toYaml .Values.additionalVolumes | default "" | nindent 4 }}
     {{- end}}
@@ -90,10 +113,8 @@ data:
     {{- end }}
     {{- end }}
     API_KEY_HEADER=""
-    {{- if .Values.apiKey }}
-    API_KEY_HEADER="Api-key: {{ .Values.apiKey }}"
-    {{- else if .Values.readOnlyApiKey }}
-    API_KEY_HEADER="Api-key: {{ .Values.readOnlyApiKey }}"
+    {{- if or .Values.apiKey .Values.readOnlyApiKey }}
+    API_KEY_HEADER="Api-key: ${QDRANT_API_KEY}"
     {{- end }}
 
     # Delete collection if exists
